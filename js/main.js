@@ -1,0 +1,115 @@
+document.addEventListener('DOMContentLoaded', () => {
+
+  /* ---------- Mobile nav ---------- */
+  const hamburger = document.getElementById('hamburger');
+  const navMenu = document.getElementById('nav-menu');
+
+  if (hamburger && navMenu) {
+    hamburger.addEventListener('click', () => {
+      const isOpen = navMenu.classList.toggle('active');
+      hamburger.classList.toggle('active', isOpen);
+      hamburger.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('active');
+        hamburger.classList.remove('active');
+        hamburger.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  /* ---------- Header scroll effect ---------- */
+  const header = document.getElementById('header');
+  if (header) {
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  /* ---------- FAQ accordion ---------- */
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const trigger = item.querySelector('.faq-trigger');
+    const body = item.querySelector('.faq-body');
+    if (!trigger || !body) return;
+
+    trigger.addEventListener('click', () => {
+      const isOpen = item.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', String(isOpen));
+      body.style.maxHeight = isOpen ? body.scrollHeight + 'px' : '0';
+    });
+  });
+
+  /* ---------- Scroll reveal ---------- */
+  const revealEls = document.querySelectorAll('.reveal');
+  if (revealEls.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('is-visible'));
+  }
+
+  /* ---------- Contact form ---------- */
+  const contactForm = document.getElementById('contact-form');
+  const formSuccess = document.getElementById('form-success');
+
+  if (contactForm) {
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      let isValid = true;
+      const firstName = document.getElementById('first-name');
+      const lastName  = document.getElementById('last-name');
+      const email     = document.getElementById('email');
+      const mobile    = document.getElementById('mobile');
+      const message   = document.getElementById('message');
+
+      const validateField = (field, validationFn, errorId) => {
+        const errorEl = document.getElementById(errorId);
+        const ok = validationFn(field.value.trim());
+        if (errorEl) errorEl.style.display = ok ? 'none' : 'block';
+        field.style.borderColor = ok ? '' : '#e11d48';
+        if (!ok) isValid = false;
+      };
+
+      validateField(firstName, val => val.length >= 1, 'first-name-error');
+      validateField(lastName,  val => val.length >= 1, 'last-name-error');
+      validateField(email,     val => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), 'email-error');
+      validateField(mobile,    val => /^[6-9]\d{9}$/.test(val), 'mobile-error');
+      validateField(message,   val => val.length >= 10, 'message-error');
+
+      if (!isValid) return;
+
+      const toEmail = 'support@qr4emergency.com';
+      const subject = `QR 4 Emergency — Enquiry from ${firstName.value.trim()} ${lastName.value.trim()}`;
+      const body =
+        `First Name: ${firstName.value.trim()}\n` +
+        `Last Name: ${lastName.value.trim()}\n` +
+        `Mobile Number: ${mobile.value.trim()}\n` +
+        `Email Address: ${email.value.trim()}\n\n` +
+        `Message:\n${message.value.trim()}`;
+
+      const mailto = `mailto:${toEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      if (formSuccess) {
+        formSuccess.style.display = 'block';
+        formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      contactForm.reset();
+      window.location.href = mailto;
+
+      setTimeout(() => {
+        if (formSuccess) formSuccess.style.display = 'none';
+      }, 6000);
+    });
+  }
+
+});
