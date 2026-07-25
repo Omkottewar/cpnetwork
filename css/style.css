@@ -216,6 +216,14 @@ header#header.scrolled {
   font-weight: 700;
   margin-top: 4px;
 }
+.logo-text .logo-parent {
+  color: inherit;
+  opacity: 0.7;
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  margin-top: 5px;
+}
+.logo-text .logo-parent + small { margin-top: 1px; }
 
 .nav-menu {
   display: flex; align-items: center; gap: 6px;
@@ -478,6 +486,14 @@ header#header.scrolled {
   letter-spacing: 0.18em;
   font-weight: 600;
   opacity: 0.95;
+}
+.emg-head-brand {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.55rem;
+  letter-spacing: 0.32em;
+  font-weight: 700;
+  opacity: 0.85;
 }
 .emg-body {
   padding: 14px 14px 6px;
