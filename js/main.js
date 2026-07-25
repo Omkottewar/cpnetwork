@@ -62,7 +62,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const formSuccess = document.getElementById('form-success');
 
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
+    const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+
+    const setFeedback = (msg, isError) => {
+      if (!formSuccess) return;
+      formSuccess.textContent = msg;
+      formSuccess.style.display = 'block';
+      formSuccess.style.background = isError ? '#fee2e2' : '';
+      formSuccess.style.color = isError ? '#991b1b' : '';
+      formSuccess.style.borderColor = isError ? '#fecaca' : '';
+      formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       let isValid = true;
@@ -88,27 +101,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!isValid) return;
 
-      const toEmail = 'support@qr4emergency.com';
-      const subject = `QR 4 Emergency — Enquiry from ${firstName.value.trim()} ${lastName.value.trim()}`;
-      const body =
-        `First Name: ${firstName.value.trim()}\n` +
-        `Last Name: ${lastName.value.trim()}\n` +
-        `Mobile Number: ${mobile.value.trim()}\n` +
-        `Email Address: ${email.value.trim()}\n\n` +
-        `Message:\n${message.value.trim()}`;
+      const payload = {
+        firstName: firstName.value.trim(),
+        lastName:  lastName.value.trim(),
+        email:     email.value.trim(),
+        mobile:    mobile.value.trim(),
+        message:   message.value.trim(),
+      };
 
-      const mailto = `mailto:${toEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-      if (formSuccess) {
-        formSuccess.style.display = 'block';
-        formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = 'Sending…';
       }
-      contactForm.reset();
-      window.location.href = mailto;
 
-      setTimeout(() => {
-        if (formSuccess) formSuccess.style.display = 'none';
-      }, 6000);
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Could not send message. Please try again.');
+        }
+
+        setFeedback('✓ Message sent — we\'ll reply within one business day.', false);
+        contactForm.reset();
+      } catch (err) {
+        setFeedback('✕ ' + (err.message || 'Network error. Please try again.'), true);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHTML;
+        }
+        setTimeout(() => {
+          if (formSuccess) formSuccess.style.display = 'none';
+        }, 8000);
+      }
     });
   }
 

@@ -432,6 +432,8 @@ header#header.scrolled {
   padding: 56px 18px 18px;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
   gap: 14px;
 }
 .phone-statusbar {
@@ -443,72 +445,152 @@ header#header.scrolled {
   color: #94a3b8;
   z-index: 2;
 }
-.phone-qr {
+/* Emergency QR Card (inside phone mock) */
+.emg-card {
   background: #fff;
   border-radius: 18px;
-  padding: 18px;
-  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.15);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.18);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+.emg-head {
+  background: linear-gradient(180deg, #ff2d3a 0%, #c8121d 100%);
+  color: #fff;
+  padding: 14px 12px 12px;
+  text-align: center;
+  border-bottom-left-radius: 22px;
+  border-bottom-right-radius: 22px;
+  box-shadow: 0 6px 12px -6px rgba(200, 18, 29, 0.55);
+}
+.emg-head h4 {
+  margin: 0;
+  font-family: var(--font-display, 'Poppins', sans-serif);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+.emg-head p {
+  margin: 4px 0 0;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  opacity: 0.95;
+}
+.emg-body {
+  padding: 14px 14px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  border: 1px solid var(--border);
+  gap: 8px;
 }
-.phone-qr-grid {
-  width: 130px; height: 130px;
-  background:
-    linear-gradient(90deg, #0a2540 50%, transparent 50%) 0 0 / 8px 8px,
-    linear-gradient(0deg, #0a2540 50%, transparent 50%) 0 0 / 8px 8px,
-    #fff;
-  border: 6px solid #fff;
-  outline: 2px solid #0a2540;
-  border-radius: 6px;
+.emg-qr-frame {
   position: relative;
-  overflow: hidden;
-}
-.phone-qr-grid::before, .phone-qr-grid::after {
-  content: '';
-  position: absolute;
-  width: 28px; height: 28px;
-  border: 6px solid #0a2540;
+  width: 150px; height: 150px;
+  padding: 8px;
   background: #fff;
 }
-.phone-qr-grid::before { top: 4px; left: 4px; }
-.phone-qr-grid::after { top: 4px; right: 4px; }
-.phone-qr-label { font-size: 0.7rem; font-weight: 700; color: var(--primary); letter-spacing: 0.05em; }
-.phone-call-card {
-  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  border-radius: 14px;
-  padding: 12px 14px;
+.emg-qr-svg {
+  width: 100%; height: 100%;
+  display: block;
+  shape-rendering: crispEdges;
+}
+.emg-corner {
+  position: absolute;
+  width: 18px; height: 18px;
+  border: 3px solid #0a1220;
+}
+.emg-corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 4px; }
+.emg-corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 4px; }
+.emg-corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 4px; }
+.emg-corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 4px; }
+.emg-ext-label {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+.emg-ext-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 2px 0 4px;
 }
-.phone-call-icon {
-  width: 36px; height: 36px;
-  background: var(--success);
-  color: #fff;
-  border-radius: 999px;
-  display: flex; align-items: center; justify-content: center;
+.emg-brand {
+  font-family: var(--font-display, 'Poppins', sans-serif);
+  font-weight: 800;
+  font-size: 0.55rem;
+  color: #0a1220;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.emg-plus {
+  width: 12px; height: 12px;
+  color: #dc2626;
+  display: inline-flex;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+  filter: drop-shadow(0 1px 1px rgba(200, 18, 29, 0.3));
 }
-.phone-call-icon svg { width: 16px; height: 16px; }
-.phone-call-text { display: flex; flex-direction: column; gap: 2px; }
-.phone-call-text strong { font-size: 0.78rem; color: var(--text); font-weight: 700; }
-.phone-call-text span { font-size: 0.68rem; color: var(--text-3); }
-.phone-mask {
-  background: #0a2540;
+.emg-plus svg { width: 100%; height: 100%; }
+.emg-ext-pill {
+  background: linear-gradient(180deg, #ff2d3a 0%, #b30d19 100%);
   color: #fff;
-  border-radius: 14px;
-  padding: 14px;
-  display: flex; flex-direction: column; gap: 6px;
+  font-family: 'Courier New', monospace;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1.5px solid #7a0810;
+  box-shadow: 0 3px 6px -1px rgba(200, 18, 29, 0.5), inset 0 1px 0 rgba(255,255,255,0.25);
+  min-width: 56px;
+  text-align: center;
+  white-space: nowrap;
 }
-.phone-mask-label { font-size: 0.62rem; opacity: 0.7; letter-spacing: 0.08em; text-transform: uppercase; }
-.phone-mask-number { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; }
-.phone-mask-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.68rem; color: #86efac; }
-.phone-mask-status::before { content: ''; width: 6px; height: 6px; background: #86efac; border-radius: 999px; animation: pulse 1.5s infinite; }
+.emg-footer {
+  margin-top: auto;
+  background: linear-gradient(180deg, #ff2d3a 0%, #c8121d 100%);
+  color: #fff;
+  padding: 8px 10px 10px;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+}
+.emg-foot-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 4px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+.emg-foot-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.emg-foot-item svg { width: 11px; height: 11px; flex-shrink: 0; }
+.emg-foot-icons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 2px 2px;
+  gap: 4px;
+}
+.emg-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.emg-tag svg { width: 12px; height: 12px; flex-shrink: 0; }
 
 /* Floating cards */
 .float-card {
