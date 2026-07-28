@@ -9,7 +9,101 @@
   <link rel="icon" type="image/jpeg" href="images/logo.jpg">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="qr-loading">
+
+  <!-- QR Loader -->
+  <div id="qr-loader" class="qr-loader" role="status" aria-live="polite" aria-label="Loading QR 4 Emergency">
+    <div class="qr-loader-grid-bg" aria-hidden="true"></div>
+    <div class="qr-loader-inner">
+      <div class="qr-loader-card">
+        <div class="qr-loader-banner">
+          <h2>QR 4 EMERGENCY</h2>
+          <p>SCAN TO CALL OWNER</p>
+        </div>
+        <div class="qr-loader-plate">MH12-AE-0786</div>
+        <div class="qr-loader-code">
+          <span class="qr-loader-bracket tl" aria-hidden="true"></span>
+          <span class="qr-loader-bracket tr" aria-hidden="true"></span>
+          <span class="qr-loader-bracket bl" aria-hidden="true"></span>
+          <span class="qr-loader-bracket br" aria-hidden="true"></span>
+          <div class="qr-loader-modules" id="qr-loader-modules" aria-hidden="true"></div>
+          <div class="qr-loader-scan" aria-hidden="true"></div>
+        </div>
+        <div class="qr-loader-ext">
+          <div class="qr-loader-ext-label">Extension Number</div>
+          <div class="qr-loader-ext-row">
+            <span class="qr-loader-brand">BE NAYAK</span>
+            <span class="qr-loader-cross">&#10010;</span>
+            <span class="qr-loader-num">70024</span>
+            <span class="qr-loader-cross">&#10010;</span>
+            <span class="qr-loader-brand">BE NAYAK</span>
+          </div>
+        </div>
+      </div>
+      <div class="qr-loader-status">
+        <span>Securing your privacy</span>
+        <span class="qr-loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="qr-loader-rail" aria-hidden="true"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var grid = document.getElementById('qr-loader-modules');
+      if (!grid) return;
+      var SIZE = 21;
+      var frag = document.createDocumentFragment();
+      var inFinder = function (r, c, offR, offC) {
+        var lr = r - offR, lc = c - offC;
+        if (lr < 0 || lr > 6 || lc < 0 || lc > 6) return null;
+        var ring  = (lr === 0 || lr === 6 || lc === 0 || lc === 6);
+        var inner = (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+        return ring || inner;
+      };
+      for (var r = 0; r < SIZE; r++) {
+        for (var c = 0; c < SIZE; c++) {
+          var on = false;
+          var f = inFinder(r, c, 0, 0);
+          if (f === null) f = inFinder(r, c, 0, SIZE - 7);
+          if (f === null) f = inFinder(r, c, SIZE - 7, 0);
+          if (f !== null) {
+            on = f;
+          } else {
+            var inSep =
+              (r < 8 && c < 8) ||
+              (r < 8 && c > SIZE - 9) ||
+              (r > SIZE - 9 && c < 8);
+            if (inSep) on = false;
+            else on = Math.random() < 0.46;
+          }
+          var cell = document.createElement('span');
+          if (on) cell.className = 'on';
+          cell.style.animationDelay = ((r + c) * 55) + 'ms';
+          frag.appendChild(cell);
+        }
+      }
+      grid.appendChild(frag);
+    })();
+
+    (function () {
+      var hideLoader = function () {
+        var el = document.getElementById('qr-loader');
+        if (!el || el.classList.contains('is-hidden')) return;
+        el.classList.add('is-hidden');
+        document.body.classList.remove('qr-loading');
+        setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 800);
+      };
+      var start = Date.now();
+      var MIN_SHOW = 1400;
+      var trigger = function () {
+        var wait = Math.max(0, MIN_SHOW - (Date.now() - start));
+        setTimeout(hideLoader, wait);
+      };
+      if (document.readyState === 'complete') trigger();
+      else window.addEventListener('load', trigger);
+      setTimeout(hideLoader, 6000);
+    })();
+  </script>
 
   <!-- Navigation -->
   <header id="header">
