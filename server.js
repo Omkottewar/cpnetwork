@@ -14,8 +14,8 @@ const {
   SMTP_SECURE = 'true',
   SMTP_USER,
   SMTP_PASS,
-  MAIL_FROM,
-  MAIL_TO = 'support@qr4emergency.com',
+  MAIL_FROM = '"QR 4 Emergency Support" <support@qr4emergency.com>',
+  MAIL_TO = 'benayak.qr4emergency@gmail.com',
 } = process.env;
 
 if (!SMTP_USER || !SMTP_PASS) {
@@ -98,7 +98,7 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
       </div>`;
 
     await transporter.sendMail({
-      from: MAIL_FROM || `"QR 4 Emergency Contact" <${SMTP_USER}>`,
+      from: MAIL_FROM,
       to: MAIL_TO,
       replyTo: `"${firstName} ${lastName}" <${email}>`,
       subject,
