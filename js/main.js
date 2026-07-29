@@ -57,6 +57,60 @@ document.addEventListener('DOMContentLoaded', () => {
     revealEls.forEach(el => el.classList.add('is-visible'));
   }
 
+  /* ---------- QR Sticker Carousel ---------- */
+  const qrCarousel = document.getElementById('qr-carousel');
+  if (qrCarousel) {
+    const track = document.getElementById('qr-carousel-track');
+    const slides = track ? track.querySelectorAll('.qr-carousel-slide') : [];
+    const dotsContainer = document.getElementById('qr-carousel-dots');
+    const prevBtn = document.getElementById('qr-carousel-prev');
+    const nextBtn = document.getElementById('qr-carousel-next');
+    const total = slides.length;
+
+    if (track && total > 1) {
+      let idx = 0;
+      let autoTimer = null;
+      const INTERVAL = 4500;
+
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'qr-carousel-dot' + (i === 0 ? ' active' : '');
+        dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+        dot.setAttribute('role', 'tab');
+        dot.addEventListener('click', () => { goTo(i); resetAuto(); });
+        dotsContainer.appendChild(dot);
+      }
+      const dots = dotsContainer.querySelectorAll('.qr-carousel-dot');
+
+      const goTo = (n) => {
+        idx = ((n % total) + total) % total;
+        track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      };
+
+      const startAuto = () => { autoTimer = setInterval(() => goTo(idx + 1), INTERVAL); };
+      const stopAuto = () => { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } };
+      const resetAuto = () => { stopAuto(); startAuto(); };
+
+      if (prevBtn) prevBtn.addEventListener('click', () => { goTo(idx - 1); resetAuto(); });
+      if (nextBtn) nextBtn.addEventListener('click', () => { goTo(idx + 1); resetAuto(); });
+
+      qrCarousel.addEventListener('mouseenter', stopAuto);
+      qrCarousel.addEventListener('mouseleave', startAuto);
+
+      let touchStartX = 0;
+      qrCarousel.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; stopAuto(); }, { passive: true });
+      qrCarousel.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 40) goTo(idx + (dx < 0 ? 1 : -1));
+        startAuto();
+      });
+
+      startAuto();
+    }
+  }
+
   /* ---------- Contact form ---------- */
   const contactForm = document.getElementById('contact-form');
   const formSuccess = document.getElementById('form-success');
