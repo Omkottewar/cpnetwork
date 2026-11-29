@@ -97,14 +97,14 @@
         if (window.showCoverAd) window.showCoverAd();
       };
       var start = Date.now();
-      var MIN_SHOW = 1400;
+      var MIN_SHOW = 5500;
       var trigger = function () {
         var wait = Math.max(0, MIN_SHOW - (Date.now() - start));
         setTimeout(hideLoader, wait);
       };
       if (document.readyState === 'complete') trigger();
       else window.addEventListener('load', trigger);
-      setTimeout(hideLoader, 6000);
+      setTimeout(hideLoader, 8000);
     })();
   </script>
 
