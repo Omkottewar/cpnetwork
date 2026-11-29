@@ -2104,3 +2104,73 @@ body.qr-loading { overflow: hidden; }
   .qr-loader::before,
   .qr-loader::after { animation: none !important; }
 }
+
+/* ===== Cover ad (home page) — opens after the loader, once per session ===== */
+.cover-ad[hidden] { display: none; }
+.cover-ad {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.cover-ad.is-open { opacity: 1; }
+.cover-ad-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 37, 64, .72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.cover-ad-card {
+  position: relative;
+  /* Portrait ad (768 x 1376). Width is the smaller of: the screen width, the
+     width that fills 92% of the screen height, or the image's own width.
+     aspect-ratio then sets the height, so the ad is never cropped. */
+  width: min(100%, calc(92vh * 768 / 1376), 768px);
+  width: min(100%, calc(92dvh * 768 / 1376), 768px);
+  aspect-ratio: 768 / 1376;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  transform: scale(.96);
+  transition: transform .3s ease;
+}
+.cover-ad.is-open .cover-ad-card { transform: scale(1); }
+.cover-ad-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover-ad-skip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(10, 37, 64, .78);
+  color: #fff;
+  font: 600 14px/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, background .2s ease;
+}
+.cover-ad-skip svg { width: 14px; height: 14px; }
+.cover-ad.can-skip .cover-ad-skip { opacity: 1; pointer-events: auto; }
+.cover-ad-skip:hover { background: rgba(10, 37, 64, .95); }
+.cover-ad-skip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+body.cover-ad-open { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .cover-ad, .cover-ad-card, .cover-ad-skip { transition: none; }
+}
