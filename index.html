@@ -7,7 +7,8 @@
   <meta name="description" content="Smart QR code stickers for vehicles that protect your privacy. Anyone can scan to alert you via secure masked calls — your phone number stays hidden. ₹599 one-time, including taxes and doorstep delivery across India.">
   <meta name="theme-color" content="#0a2540">
   <link rel="icon" type="image/jpeg" href="images/logo.jpg">
-  <link rel="stylesheet" href="css/style.css">
+  <!-- ?v= forces browsers to fetch the updated stylesheet (cover ad styles). Bump it when style.css changes. -->
+  <link rel="stylesheet" href="css/style.css?v=20261129b">
 </head>
 <body class="qr-loading">
 
@@ -92,6 +93,8 @@
         el.classList.add('is-hidden');
         document.body.classList.remove('qr-loading');
         setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 800);
+        // Cover ad (defined at the end of <body>) opens once the loader is gone.
+        if (window.showCoverAd) window.showCoverAd();
       };
       var start = Date.now();
       var MIN_SHOW = 1400;
@@ -690,6 +693,65 @@
     </div>
     <a href="contact.html" class="btn btn-primary">Order</a>
   </div>
+
+  <!-- Cover ad — same full-screen ad the QR 4 Emergency app shows on launch.
+       Opens after the loader, once per browser session. "Skip" appears after
+       2 s (like the app); it also closes by itself after 8 s, on Esc, or on a
+       click outside the image once Skip is showing. -->
+  <div id="cover-ad" class="cover-ad" role="dialog" aria-modal="true" aria-label="CP Infotech and QR 4 Emergency" hidden>
+    <div class="cover-ad-backdrop"></div>
+    <div class="cover-ad-card">
+      <img src="images/coverad.jpg" width="768" height="1376"
+           alt="Together, we are creating innovation that leads the future of public safety — CP Infotech and CP Network Pvt Ltd, QR 4 Emergency. Scan, Connect, Stay Safe.">
+      <button type="button" class="cover-ad-skip" aria-label="Skip advertisement">
+        Skip
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var ad = document.getElementById('cover-ad');
+      if (!ad) return;
+      var skip = ad.querySelector('.cover-ad-skip');
+      var SKIP_AFTER = 2000, AUTO_CLOSE = 8000;
+      var timers = [], opened = false;
+
+      function close() {
+        if (ad.hidden) return;
+        timers.forEach(clearTimeout);
+        document.removeEventListener('keydown', onKey);
+        ad.classList.remove('is-open');
+        document.body.classList.remove('cover-ad-open');
+        setTimeout(function () { ad.hidden = true; }, 300);
+      }
+      function onKey(e) { if (e.key === 'Escape' && ad.classList.contains('can-skip')) close(); }
+
+      window.showCoverAd = function () {
+        if (opened) return;
+        opened = true;
+        // Once per browser session, so going back to Home doesn't show it again.
+        try {
+          if (sessionStorage.getItem('qr4e-cover-ad-seen')) return;
+          sessionStorage.setItem('qr4e-cover-ad-seen', '1');
+        } catch (e) { /* storage blocked: still show it once for this page */ }
+        ad.hidden = false;
+        document.body.classList.add('cover-ad-open');
+        requestAnimationFrame(function () { ad.classList.add('is-open'); });
+        timers.push(setTimeout(function () {
+          ad.classList.add('can-skip');
+          skip.focus({ preventScroll: true });
+        }, SKIP_AFTER));
+        timers.push(setTimeout(close, AUTO_CLOSE));
+        document.addEventListener('keydown', onKey);
+      };
+
+      skip.addEventListener('click', close);
+      ad.querySelector('.cover-ad-backdrop').addEventListener('click', function () {
+        if (ad.classList.contains('can-skip')) close();
+      });
+    })();
+  </script>
 
   <script src="js/main.js"></script>
 </body>
