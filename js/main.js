@@ -116,6 +116,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const formSuccess = document.getElementById('form-success');
 
   if (contactForm) {
+    // "Join our distributor network" on the home page links here with
+    // ?enquiry=distributor — start the message for them.
+    const enquiry = new URLSearchParams(window.location.search).get('enquiry');
+    const messageBox = document.getElementById('message');
+    if (enquiry === 'distributor' && messageBox && !messageBox.value) {
+      messageBox.value = 'Hi, I would like to become a QR 4 Emergency distributor.\nMy city: \nBusiness / experience: ';
+    }
+
     const submitBtn = contactForm.querySelector('button[type="submit"]');
     const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
 
@@ -133,33 +141,55 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
 
       let isValid = true;
+      let firstInvalid = null;
       const firstName = document.getElementById('first-name');
       const lastName  = document.getElementById('last-name');
       const email     = document.getElementById('email');
       const mobile    = document.getElementById('mobile');
       const message   = document.getElementById('message');
 
+      // Accept the ways people actually type a mobile number:
+      // "98765 43210", "+91 98765-43210", "09876543210" -> "9876543210".
+      const normalizeMobile = (val) => {
+        let d = val.replace(/\D/g, '');
+        if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+        else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+        return d;
+      };
+
       const validateField = (field, validationFn, errorId) => {
         const errorEl = document.getElementById(errorId);
         const ok = validationFn(field.value.trim());
         if (errorEl) errorEl.style.display = ok ? 'none' : 'block';
         field.style.borderColor = ok ? '' : '#e11d48';
-        if (!ok) isValid = false;
+        field.setAttribute('aria-invalid', ok ? 'false' : 'true');
+        if (!ok) {
+          isValid = false;
+          if (!firstInvalid) firstInvalid = field;
+        }
       };
 
       validateField(firstName, val => val.length >= 1, 'first-name-error');
       validateField(lastName,  val => val.length >= 1, 'last-name-error');
+      validateField(mobile,    val => /^[6-9]\d{9}$/.test(normalizeMobile(val)), 'mobile-error');
       validateField(email,     val => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), 'email-error');
-      validateField(mobile,    val => /^[6-9]\d{9}$/.test(val), 'mobile-error');
       validateField(message,   val => val.length >= 10, 'message-error');
 
-      if (!isValid) return;
+      if (!isValid) {
+        // The field errors are small; take the visitor to the first one so
+        // clicking "Send" never looks like nothing happened.
+        setFeedback('✕ Please fix the highlighted fields and try again.', true);
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalid.focus({ preventScroll: true });
+        return;
+      }
+      if (formSuccess) formSuccess.style.display = 'none';
 
       const payload = {
         firstName: firstName.value.trim(),
         lastName:  lastName.value.trim(),
         email:     email.value.trim(),
-        mobile:    mobile.value.trim(),
+        mobile:    normalizeMobile(mobile.value.trim()),
         message:   message.value.trim(),
       };
 
@@ -168,24 +198,34 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.innerHTML = 'Sending…';
       }
 
+      // Give up after 20 s so a slow or stuck server shows an error instead
+      // of leaving the button on "Sending…" forever.
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+
       try {
         const res = await fetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
+          signal: controller.signal,
         });
 
         const data = await res.json().catch(() => ({}));
 
         if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'Could not send message. Please try again.');
+          throw new Error(data.error || 'Could not send message. Please email support@qr4emergency.com directly.');
         }
 
         setFeedback('✓ Message sent — we\'ll reply within one business day.', false);
         contactForm.reset();
       } catch (err) {
-        setFeedback('✕ ' + (err.message || 'Network error. Please try again.'), true);
+        const msg = err.name === 'AbortError'
+          ? 'The server took too long to respond. Please try again, or email support@qr4emergency.com.'
+          : (err.message || 'Network error. Please try again.');
+        setFeedback('✕ ' + msg, true);
       } finally {
+        clearTimeout(timeout);
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalBtnHTML;
