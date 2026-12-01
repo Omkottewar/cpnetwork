@@ -111,6 +111,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /* ---------- Certifications: emblem -> detail popup ---------- */
+  const certDialog = document.getElementById('cert-dialog');
+  if (certDialog) {
+    const titleEl = certDialog.querySelector('#cert-dialog-title');
+    const summaryEl = certDialog.querySelector('.cert-dialog-summary');
+    const factsEl = certDialog.querySelector('.cert-dialog-facts');
+    const FACTS = [
+      ['entity', 'Legal entity'],
+      ['reg', 'Registration no.'],
+      ['issuedBy', 'Issued by'],
+      ['issuedOn', 'Issued on'],
+      ['validUntil', 'Valid until'],
+      ['scope', 'Scope'],
+    ];
+    document.querySelectorAll('.cert-tile').forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const d = tile.dataset;
+        titleEl.textContent = d.fullTitle || '';
+        summaryEl.textContent = d.summary || '';
+        factsEl.replaceChildren();
+        FACTS.forEach(([key, label]) => {
+          if (!d[key]) return;
+          const dt = document.createElement('dt');
+          dt.textContent = label;
+          const dd = document.createElement('dd');
+          dd.textContent = d[key];
+          factsEl.append(dt, dd);
+        });
+        if (typeof certDialog.showModal === 'function') certDialog.showModal();
+        else certDialog.setAttribute('open', '');
+      });
+    });
+    // Click on the dimmed backdrop closes the popup.
+    certDialog.addEventListener('click', (e) => { if (e.target === certDialog) certDialog.close(); });
+  }
+
   /* ---------- Contact form ---------- */
   const contactForm = document.getElementById('contact-form');
   const formSuccess = document.getElementById('form-success');
