@@ -2491,3 +2491,99 @@ body.cover-ad-open { overflow: hidden; }
   .cert-dialog-facts { grid-template-columns: 1fr; gap: 2px; }
   .cert-dialog-facts dd { margin-bottom: 8px; }
 }
+
+/* ============================================================
+   Our vision — CP Infotech x CP Network poster
+   ============================================================ */
+.vision-section {
+  padding: 96px 0;
+  background: linear-gradient(180deg, #eaf3ff 0%, #f7f8fc 100%);
+}
+.vision-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+}
+.vision-poster { margin: 0; }
+.vision-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(37, 99, 235, 0.12);
+}
+.vision-copy .section-title { margin-top: 16px; }
+.vision-copy .section-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+.vision-companies {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.vision-company {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary-3);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.vision-company + .vision-company { border-left-color: var(--accent); }
+.vision-company h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--primary);
+}
+.vision-company p { margin-top: 4px; color: var(--text-2); font-size: 0.95rem; }
+.vision-pillars {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+.vision-pillars li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.vision-pillar-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--grad-primary);
+  box-shadow: var(--shadow-glow);
+}
+.vision-pillar-icon svg { width: 20px; height: 20px; }
+.vision-tagline {
+  display: inline-block;
+  margin-top: 32px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-style: italic;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .vision-section { padding: 64px 0; }
+  .vision-grid { grid-template-columns: 1fr; gap: 40px; }
+  .vision-poster { max-width: 380px; margin: 0 auto; width: 100%; }
+  .vision-copy { text-align: center; }
+  .vision-company { text-align: left; }
+}
+@media (max-width: 480px) {
+  .vision-companies, .vision-pillars { grid-template-columns: 1fr; }
+  .vision-pillars { max-width: 260px; margin-left: auto; margin-right: auto; }
+}
