@@ -121,7 +121,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ['entity', 'Legal entity'],
       ['reg', 'Registration no.'],
       ['issuedBy', 'Issued by'],
-      ['issuedOn', 'Issued on'],
       ['validUntil', 'Valid until'],
       ['scope', 'Scope'],
     ];
